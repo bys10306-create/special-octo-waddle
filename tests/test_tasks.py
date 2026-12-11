@@ -8,6 +8,7 @@ from engine.tasks import silence
 
 def test_detect_silence_parses_ffmpeg_output(monkeypatch):
     monkeypatch.setattr(silence, "probe", lambda path: MediaInfo(10.0, True, True))
+    monkeypatch.setattr(silence, "ffmpeg_bin", lambda: "ffmpeg")
     stderr = (
         "[silencedetect @ 0x1] silence_start: 1.0\n"
         "[silencedetect @ 0x1] silence_end: 2.0 | silence_duration: 1.0\n"
