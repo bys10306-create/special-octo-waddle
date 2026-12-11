@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import shutil
 import subprocess
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Sequence
@@ -17,17 +18,31 @@ class FFmpegError(RuntimeError):
     """Raised when the FFmpeg / FFprobe binary is missing or fails."""
 
 
+def _bundled(name: str) -> str | None:
+    """Find a binary shipped with the app (PyInstaller bundle or next to the exe)."""
+    roots = []
+    bundle = getattr(sys, "_MEIPASS", None)
+    if bundle:
+        roots.append(Path(bundle))
+    roots.append(Path(sys.executable).parent)
+    for root in roots:
+        for candidate in (root / name, root / f"{name}.exe"):
+            if candidate.exists():
+                return str(candidate)
+    return None
+
+
 def ffmpeg_bin() -> str:
-    exe = shutil.which("ffmpeg")
+    exe = shutil.which("ffmpeg") or _bundled("ffmpeg")
     if not exe:
-        raise FFmpegError("ffmpeg not found on PATH")
+        raise FFmpegError("ffmpeg not found on PATH or bundled with the app")
     return exe
 
 
 def ffprobe_bin() -> str:
-    exe = shutil.which("ffprobe")
+    exe = shutil.which("ffprobe") or _bundled("ffprobe")
     if not exe:
-        raise FFmpegError("ffprobe not found on PATH")
+        raise FFmpegError("ffprobe not found on PATH or bundled with the app")
     return exe
 
 

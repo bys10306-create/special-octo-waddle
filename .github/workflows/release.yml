@@ -30,9 +30,13 @@ jobs:
       - name: Build engine sidecar
         shell: pwsh
         run: |
+          choco install ffmpeg -y --no-progress
+          $env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
+          $ffmpeg = (Get-Command ffmpeg).Source
+          $ffprobe = (Get-Command ffprobe).Source
           python -m pip install --upgrade pip
-          pip install fastapi uvicorn pydantic pyinstaller
-          pyinstaller --noconfirm --onefile --name engine sidecar.py --collect-submodules uvicorn --collect-submodules engine --hidden-import uvicorn.logging --hidden-import uvicorn.loops.auto --hidden-import uvicorn.protocols.http.auto --hidden-import uvicorn.protocols.websockets.auto --hidden-import uvicorn.lifespan.on
+          pip install fastapi uvicorn pydantic pyinstaller onnxruntime numpy
+          pyinstaller --noconfirm --onefile --name engine sidecar.py --collect-submodules uvicorn --collect-submodules engine --collect-all onnxruntime --hidden-import uvicorn.logging --hidden-import uvicorn.loops.auto --hidden-import uvicorn.protocols.http.auto --hidden-import uvicorn.protocols.websockets.auto --hidden-import uvicorn.lifespan.on --add-binary "$ffmpeg;." --add-binary "$ffprobe;."
           $triple = (rustc -vV | Select-String '^host:').Line.Split(':')[1].Trim()
           New-Item -ItemType Directory -Force app/ui/src-tauri/binaries | Out-Null
           Copy-Item dist/engine.exe "app/ui/src-tauri/binaries/engine-$triple.exe"

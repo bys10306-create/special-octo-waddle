@@ -61,7 +61,7 @@ git push origin v0.1.0
 
 ثم نزّل المثبّت من Actions ← Artifacts. الأيقونة تُولّد في الـCI عبر `scripts/make_icon.py`، والواجهة تُجمّع في `dist/` قبل البناء.
 
-**المحرّك مضمَّن كـsidecar:** يبني الـCI ملف `engine.exe` واحداً بـPyInstaller من `sidecar.py`، وتضعه Tauri داخل الحزمة (`externalBin`) وتشغّله مع الواجهة. النماذج والمكتبات الثقيلة (Whisper/ONNX) غير مضمّنة بعد.
+**المحرّك مضمَّن كـsidecar:** يبني الـCI ملف `engine.exe` واحداً بـPyInstaller من `sidecar.py`، وتضعه Tauri داخل الحزمة (`externalBin`) وتشغّله مع الواجهة. **FFmpeg وFFprobe وonnxruntime مضمَّنة**؛ أوزان نماذج Whisper نفسها غير مضمّنة بعد.
 
 ## الاختبار على GitHub
 

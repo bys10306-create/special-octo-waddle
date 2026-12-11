@@ -1,8 +1,16 @@
 """Pure unit tests: no FFmpeg, no Whisper, no onnxruntime needed."""
 from engine.ai.backends.cpu import CpuBackend
 from engine.ai.engine import AIEngine
+from engine.core import ffmpeg as ffmpeg_core
 from engine.core.ffmpeg import build_concat_filter
 from engine.tasks.silence import Interval, keep_intervals, parse_silencedetect
+
+
+def test_bundled_binary_lookup(tmp_path, monkeypatch):
+    fake = tmp_path / "ffmpeg.exe"
+    fake.write_bytes(b"")
+    monkeypatch.setattr(ffmpeg_core.sys, "executable", str(tmp_path / "python.exe"))
+    assert ffmpeg_core._bundled("ffmpeg") == str(fake)
 
 
 def test_parse_silencedetect():
