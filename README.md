@@ -38,6 +38,18 @@ npm install
 npm run tauri dev
 ```
 
+## سطر الأوامر (بدون واجهة)
+
+```powershell
+python -m engine info clip.mp4
+python -m engine silence clip.mp4
+python -m engine scenes clip.mp4
+python -m engine captions clip.mp4 --srt out.srt
+python -m engine proxy clip.mp4
+```
+
+`python -m engine` يشغّل الـCLI، بينما `python -m engine.main` يشغّل خدمة الـAPI.
+
 ## الاختبار على GitHub
 
 عند رفع المشروع إلى GitHub، ملف `.github/workflows/ci.yml` يشغّل الاختبارات تلقائياً على سيرفرات GitHub (وليس جهازك):
@@ -66,6 +78,7 @@ git push -u origin main
 
 - [x] هيكل المحرّك + تجريد الـAI + الاختبارات + CI
 - [x] API: proxy للتحرير الخفيف + تصدير SRT + اختبارات الـAPI
+- [x] واجهة سطر أوامر (CLI) + اختبارات المهام عبر محاكاة FFmpeg
 - [ ] ربط واجهة Tauri بالمحرّك
 - [ ] كابشن (Whisper) + قص الصمت + كشف المشاهد من الواجهة
 - [ ] إزالة الخلفية / التتبّع (يُختبر على GPU سحابي)
