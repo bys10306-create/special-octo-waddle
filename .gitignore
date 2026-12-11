@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/
+
+# Node / Tauri
+node_modules/
+dist/
+target/
+src-tauri/gen/
+
+# Media & models (never commit heavy files)
+*.mp4
+*.mov
+*.mkv
+*.wav
+*.mp3
+*.srt
+models/
+
+# OS
+.DS_Store
+Thumbs.db

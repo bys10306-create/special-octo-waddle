@@ -1,0 +1,72 @@
+# AI Video Editor (Desktop)
+
+محرر فيديو ديسكتوب مدعوم بالذكاء الاصطناعي، مبني ليعمل على أجهزة ضعيفة الآن وينمو لأجهزة أقوى لاحقاً.
+
+> **ملاحظة:** لا يُشغَّل أي شيء على جهاز التطوير أثناء البناء. الاختبار يتم على GitHub Actions أو جهاز آخر.
+
+## البنية
+
+```
+engine/                 محرّك Python (خدمة محلية على 127.0.0.1:8756)
+  core/ffmpeg.py        FFmpeg / FFprobe + بناء فلاتر القص
+  ai/engine.py          اكتشاف العتاد مع fallback (CUDA > DirectML > CPU)
+  ai/backends/          cpu.py / directml.py / cuda.py
+  tasks/captions.py     Whisper (faster-whisper)
+  tasks/silence.py      كشف الصمت + حساب المقاطع المحفوظة
+  tasks/scenes.py       كشف المشاهد (PySceneDetect)
+  api.py                FastAPI
+  main.py               نقطة التشغيل
+app/ui/                 واجهة Tauri (HTML/CSS/JS + src-tauri)
+tests/                  اختبارات خفيفة (تعمل بدون FFmpeg أو نماذج)
+.github/workflows/ci.yml
+```
+
+## التشغيل (لاحقاً، على جهاز مؤهل)
+
+المحرّك:
+```powershell
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+python -m engine.main
+```
+
+الواجهة:
+```powershell
+cd app/ui
+npm install
+npm run tauri dev
+```
+
+## الاختبار على GitHub
+
+عند رفع المشروع إلى GitHub، ملف `.github/workflows/ci.yml` يشغّل الاختبارات تلقائياً على سيرفرات GitHub (وليس جهازك):
+
+```powershell
+git init
+git add .
+git commit -m "initial scaffold"
+git branch -M main
+git remote add origin https://github.com/<user>/<repo>.git
+git push -u origin main
+```
+
+الاختبارات في `tests/` خفيفة عمداً: لا تحتاج FFmpeg ولا Whisper ولا onnxruntime.
+
+## المواصفات المستهدفة للمنتج
+
+| المستوى | العتاد |
+|---|---|
+| حد أدنى | 8 GB RAM، CPU رباعي، GPU متكامل |
+| موصى به | 16 GB RAM، 6–8 أنوية، 6–8 GB VRAM |
+| مريح | 32 GB RAM، 12 GB VRAM |
+| احترافي | 64 GB RAM، 16 GB+ VRAM |
+
+## خارطة الطريق
+
+- [x] هيكل المحرّك + تجريد الـAI + الاختبارات + CI
+- [x] API: proxy للتحرير الخفيف + تصدير SRT + اختبارات الـAPI
+- [ ] ربط واجهة Tauri بالمحرّك
+- [ ] كابشن (Whisper) + قص الصمت + كشف المشاهد من الواجهة
+- [ ] إزالة الخلفية / التتبّع (يُختبر على GPU سحابي)
+- [ ] التصدير وproxies

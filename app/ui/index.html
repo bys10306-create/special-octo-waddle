@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI Video Editor</title>
+    <link rel="stylesheet" href="src/styles.css" />
+  </head>
+  <body>
+    <header>
+      <h1>AI Video Editor</h1>
+      <span id="status" class="badge">connecting…</span>
+    </header>
+
+    <main>
+      <label class="field">
+        Media file path
+        <input id="path" type="text" placeholder="D:\video.mp4" spellcheck="false" />
+      </label>
+
+      <div class="actions">
+        <button data-action="info">Info</button>
+        <button data-action="captions">Captions</button>
+        <button data-action="silence">Detect silence</button>
+        <button data-action="scenes">Detect scenes</button>
+      </div>
+
+      <pre id="output" class="output">Ready.</pre>
+    </main>
+
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>
