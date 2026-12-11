@@ -57,6 +57,48 @@ def probe(path: str | Path) -> MediaInfo:
     return MediaInfo(duration, "video" in codec_types, "audio" in codec_types)
 
 
+@dataclass(frozen=True)
+class VideoInfo:
+    width: int
+    height: int
+    fps: float
+
+
+def parse_frame_rate(value: str) -> float:
+    """Parse an ffprobe frame-rate string like ``30000/1001`` into fps."""
+    if not value or value == "0/0":
+        return 0.0
+    if "/" in value:
+        num, den = value.split("/", 1)
+        denominator = float(den)
+        return float(num) / denominator if denominator else 0.0
+    return float(value)
+
+
+def probe_video(path: str | Path) -> VideoInfo:
+    """Return width, height and fps of the first video stream."""
+    cmd = [
+        ffprobe_bin(),
+        "-v", "error",
+        "-select_streams", "v:0",
+        "-print_format", "json",
+        "-show_streams",
+        str(path),
+    ]
+    proc = subprocess.run(cmd, capture_output=True, text=True)
+    if proc.returncode != 0:
+        raise FFmpegError(proc.stderr.strip() or "ffprobe failed")
+    streams = json.loads(proc.stdout or "{}").get("streams", [])
+    if not streams:
+        raise FFmpegError(f"no video stream in {path}")
+    stream = streams[0]
+    return VideoInfo(
+        int(stream.get("width") or 0),
+        int(stream.get("height") or 0),
+        parse_frame_rate(stream.get("avg_frame_rate") or "0/0"),
+    )
+
+
 def run_ffmpeg(args: Sequence[str]) -> None:
     """Run FFmpeg with the given arguments, raising on failure."""
     cmd = [ffmpeg_bin(), "-hide_banner", "-y", *args]

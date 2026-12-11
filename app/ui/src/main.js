@@ -2,6 +2,7 @@ const API = "http://127.0.0.1:8756";
 
 const statusEl = document.getElementById("status");
 const pathEl = document.getElementById("path");
+const outEl = document.getElementById("outpath");
 const outputEl = document.getElementById("output");
 
 async function post(path, body) {
@@ -33,6 +34,13 @@ document.querySelectorAll("button[data-action]").forEach((btn) => {
       outputEl.textContent = "Enter a media file path first.";
       return;
     }
+    const needsOutput = ["srt", "cut"].includes(btn.dataset.action);
+    const outputPath = outEl.value.trim();
+    if (needsOutput && !outputPath) {
+      outputEl.textContent = "Enter an output path first.";
+      return;
+    }
+
     outputEl.textContent = "Working…";
     try {
       let result;
@@ -48,6 +56,15 @@ document.querySelectorAll("button[data-action]").forEach((btn) => {
           break;
         case "scenes":
           result = await post("/api/scenes", { path });
+          break;
+        case "proxy":
+          result = await post("/api/proxy", outputPath ? { path, output: outputPath } : { path });
+          break;
+        case "srt":
+          result = await post("/api/captions/srt", { path, output: outputPath, model_size: "base" });
+          break;
+        case "cut":
+          result = await post("/api/silence/cut", { path, output: outputPath });
           break;
       }
       outputEl.textContent = JSON.stringify(result, null, 2);

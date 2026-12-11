@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 from engine.ai.engine import get_engine
 from engine.core import ffmpeg
 from engine.core import proxy as proxy_core
+from engine.core.project import ProjectStore
 from engine.tasks import captions as captions_task
 from engine.tasks import scenes as scenes_task
 from engine.tasks import silence as silence_task
@@ -56,6 +57,16 @@ class SrtRequest(CaptionsRequest):
 class ProxyRequest(MediaRequest):
     output: str | None = None
     height: int = 540
+
+
+class ProjectCreate(BaseModel):
+    name: str
+    media_path: str
+
+
+class EditCreate(BaseModel):
+    kind: str
+    payload: dict = Field(default_factory=dict)
 
 
 @app.get("/api/health")
@@ -144,3 +155,60 @@ def captions_srt(req: SrtRequest) -> dict:
 def make_proxy(req: ProxyRequest) -> dict:
     out = proxy_core.make_proxy(_existing(req.path), req.output, height=req.height)
     return {"output": str(out)}
+
+
+_store: ProjectStore | None = None
+
+
+def _projects() -> ProjectStore:
+    global _store
+    if _store is None:
+        _store = ProjectStore()
+    return _store
+
+
+def _project_dict(project) -> dict:
+    return {
+        "id": project.id,
+        "name": project.name,
+        "media_path": project.media_path,
+        "created_at": project.created_at,
+    }
+
+
+@app.post("/api/projects")
+def create_project(req: ProjectCreate) -> dict:
+    return _project_dict(_projects().create_project(req.name, req.media_path))
+
+
+@app.get("/api/projects")
+def list_projects() -> dict:
+    return {"projects": [_project_dict(p) for p in _projects().list_projects()]}
+
+
+@app.get("/api/projects/{project_id}")
+def get_project(project_id: int) -> dict:
+    store = _projects()
+    project = store.get_project(project_id)
+    if project is None:
+        raise HTTPException(status_code=404, detail="project not found")
+    edits = [
+        {"id": e.id, "kind": e.kind, "payload": e.payload, "created_at": e.created_at}
+        for e in store.list_edits(project_id)
+    ]
+    return {"project": _project_dict(project), "edits": edits}
+
+
+@app.post("/api/projects/{project_id}/edits")
+def add_edit(project_id: int, req: EditCreate) -> dict:
+    store = _projects()
+    if store.get_project(project_id) is None:
+        raise HTTPException(status_code=404, detail="project not found")
+    edit = store.add_edit(project_id, req.kind, req.payload)
+    return {
+        "id": edit.id,
+        "project_id": edit.project_id,
+        "kind": edit.kind,
+        "payload": edit.payload,
+        "created_at": edit.created_at,
+    }

@@ -18,11 +18,19 @@
         <input id="path" type="text" placeholder="D:\video.mp4" spellcheck="false" />
       </label>
 
+      <label class="field">
+        Output path (for SRT / cut / proxy)
+        <input id="outpath" type="text" placeholder="D:\out.srt" spellcheck="false" />
+      </label>
+
       <div class="actions">
         <button data-action="info">Info</button>
         <button data-action="captions">Captions</button>
         <button data-action="silence">Detect silence</button>
         <button data-action="scenes">Detect scenes</button>
+        <button data-action="proxy">Make proxy</button>
+        <button data-action="srt">Save SRT</button>
+        <button data-action="cut">Cut silence</button>
       </div>
 
       <pre id="output" class="output">Ready.</pre>
