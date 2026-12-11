@@ -27,6 +27,17 @@ jobs:
           python -m pip install --upgrade pip pillow
           python scripts/make_icon.py app/ui/src-tauri/icon-source.png
 
+      - name: Build engine sidecar
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          pip install fastapi uvicorn pydantic pyinstaller
+          pyinstaller --noconfirm --onefile --name engine sidecar.py --collect-submodules uvicorn --collect-submodules engine --hidden-import uvicorn.logging --hidden-import uvicorn.loops.auto --hidden-import uvicorn.protocols.http.auto --hidden-import uvicorn.protocols.websockets.auto --hidden-import uvicorn.lifespan.on
+          $triple = (rustc -vV | Select-String '^host:').Line.Split(':')[1].Trim()
+          New-Item -ItemType Directory -Force app/ui/src-tauri/binaries | Out-Null
+          Copy-Item dist/engine.exe "app/ui/src-tauri/binaries/engine-$triple.exe"
+          Write-Host "sidecar: engine-$triple.exe"
+
       - name: Build installer
         working-directory: app/ui
         run: |

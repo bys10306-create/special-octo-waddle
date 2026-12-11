@@ -12,6 +12,7 @@ target/
 src-tauri/gen/
 app/ui/src-tauri/icons/
 app/ui/src-tauri/icon-source.png
+app/ui/src-tauri/binaries/
 
 # Media & models (never commit heavy files)
 *.mp4

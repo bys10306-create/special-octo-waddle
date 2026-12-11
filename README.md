@@ -61,6 +61,8 @@ git push origin v0.1.0
 
 ثم نزّل المثبّت من Actions ← Artifacts. الأيقونة تُولّد في الـCI عبر `scripts/make_icon.py`، والواجهة تُجمّع في `dist/` قبل البناء.
 
+**المحرّك مضمَّن كـsidecar:** يبني الـCI ملف `engine.exe` واحداً بـPyInstaller من `sidecar.py`، وتضعه Tauri داخل الحزمة (`externalBin`) وتشغّله مع الواجهة. النماذج والمكتبات الثقيلة (Whisper/ONNX) غير مضمّنة بعد.
+
 ## الاختبار على GitHub
 
 عند رفع المشروع إلى GitHub، ملف `.github/workflows/ci.yml` يشغّل الاختبارات تلقائياً على سيرفرات GitHub (وليس جهازك):
