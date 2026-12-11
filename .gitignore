@@ -10,6 +10,8 @@ node_modules/
 dist/
 target/
 src-tauri/gen/
+app/ui/src-tauri/icons/
+app/ui/src-tauri/icon-source.png
 
 # Media & models (never commit heavy files)
 *.mp4

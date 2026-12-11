@@ -50,6 +50,17 @@ python -m engine proxy clip.mp4
 
 `python -m engine` يشغّل الـCLI، بينما `python -m engine.main` يشغّل خدمة الـAPI.
 
+## التغليف (بناء المثبّت على GitHub)
+
+البناء الثقيل (Rust + Tauri) لا يُشغّل على جهاز التطوير. `.github/workflows/release.yml` يبنيه على GitHub عند دفع وسم (tag):
+
+```powershell
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+ثم نزّل المثبّت من Actions ← Artifacts. الأيقونة تُولّد في الـCI عبر `scripts/make_icon.py`، والواجهة تُجمّع في `dist/` قبل البناء.
+
 ## الاختبار على GitHub
 
 عند رفع المشروع إلى GitHub، ملف `.github/workflows/ci.yml` يشغّل الاختبارات تلقائياً على سيرفرات GitHub (وليس جهازك):

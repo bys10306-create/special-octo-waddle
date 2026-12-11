@@ -3,7 +3,8 @@
   "private": true,
   "version": "0.1.0",
   "scripts": {
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "build:web": "node scripts/build-frontend.mjs"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2"
